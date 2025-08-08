@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 95%;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Development Status Bar */
+        .dev-status {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .dev-status.connected {
+            background: rgba(40, 167, 69, 0.8);
+        }
+
+        .dev-status.error {
+            background: rgba(220, 53, 69, 0.8);
+        }
+
+        .top-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .store-selector {
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .manager-controls {
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .manager-controls h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .manager-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .manager-input-group input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+        }
+
+        .manager-input-group input:focus {
+            outline: none;
+            border-color: white;
+            background: white;
+        }
+
+        .add-manager-btn {
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .add-manager-btn:hover {
+            background: white;
+            transform: translateY(-1px);
+        }
+
+        .current-managers {
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .managers-list {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .manager-tag {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .manager-tag .remove-manager {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .manager-tag .remove-manager:hover {
+            background: #c82333;
+        }
+
+        .store-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .store-btn {
+            padding: 16px 35px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            min-width: 160px;
+        }
+
+        .store-btn.active {
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateY(-2px);
+        }
+
+        .store-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .current-store {
+            color: white;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .time-filter {
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .time-filter h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .time-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .time-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.8);
+            color: #333;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .time-btn.active {
+            background: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .data-entry-box {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .data-entry-box h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .entry-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .entry-type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .entry-type-btn.sale.active {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .entry-type-btn.return.active {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .records-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .records-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .manager-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .records-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .records-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e1e5e9;
+            color: #555;
+        }
+
+        .records-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .records-table tr.sale {
+            border-left: 4px solid #28a745;
+        }
+
+        .records-table tr.return {
+            border-left: 4px solid #dc3545;
+        }
+
+        .entry-type-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .entry-type-badge.sale {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .entry-type-badge.return {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .no-records {
+            text-align: center;
+            color: #888;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card.income {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .stat-card.returns {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+
+        .stat-card.net {
+            background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+            display: none;
+        }
+
+        .warning-message {
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+            display: none;
+        }
+
+        /* Debug Panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            max-width: 300px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .debug-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            z-index: 1001;
+        }
+
+        @media (max-width: 768px) {
+            .top-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .manager-tabs {
+                justify-content: center;
+            }
+            
+            .records-table {
+                font-size: 0.8rem;
+            }
+            
+            .records-table th,
+            .records-table td {
+                padding: 8px 6px;
+            }
+
+            .debug-panel {
+                right: 10px;
+                bottom: 10px;
+                max-width: calc(100vw - 20px);
+            }
+
+            .debug-toggle {
+                right: 10px;
+                bottom: 10px;
+            }
+
+            .manager-input-group {
+                flex-direction: column;
+            }
+
+            .managers-list {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Customer Management System</h1>
+            <p>Streamline your customer data management with ease</p>
+        </div>
+
+        <!-- Development Status -->
+        <div class="dev-status" id="devStatus">
+            🔧 Development Mode | Google Sheets: <span id="connectionStatus">Not Connected</span>
+        </div>
+
+        <div class="top-controls">
+            <div class="store-selector">
+                <div class="current-store">Current Store: <span id="currentStoreName">Main Store</span></div>
+                <div class="store-buttons">
+                    <button class="store-btn active" data-store="main">🏪 Main Store</button>
+                    <button class="store-btn" data-store="branch">🏬 Branch Store</button>
+                </div>
+            </div>
+            
+            <div class="manager-controls">
+                <h3>👥 Manager Management</h3>
+                <div class="manager-input-group">
+                    <input type="text" id="newManagerName" placeholder="Enter manager name..." maxlength="50">
+                    <button id="addManagerBtn" class="add-manager-btn">➕ Add Manager</button>
+                </div>
+                <div class="current-managers">
+                    <strong>Current Managers:</strong>
+                    <div id="managersList" class="managers-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="time-filter">
+            <h3>📅 View Records By Time Period</h3>
+            <div class="time-buttons">
+                <button class="time-btn active" data-period="today">Today</button>
+                <button class="time-btn" data-period="week">This Week</button>
+                <button class="time-btn" data-period="month">This Month</button>
+                <button class="time-btn" data-period="all">All Time</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="data-entry-box">
+                <h2>📝 Add New Entry</h2>
+                <div class="success-message" id="successMessage">
+                    Entry added successfully!
+                </div>
+                <div class="warning-message" id="warningMessage" style="display: none;">
+                    <div id="warningText">Entry added locally but failed to sync to Google Sheets.</div>
+                    <button id="retrySyncBtn" style="margin-top: 10px; padding: 8px 16px; background: #856404; color: white; border: none; border-radius: 4px; cursor: pointer;">🔄 Retry Sync</button>
+                </div>
+                <form id="customerForm">
+                    <div class="form-group">
+                        <label>Entry Type</label>
+                        <div class="entry-type-selector">
+                            <div class="entry-type-btn sale active" data-type="sale">💰 Sale</div>
+                            <div class="entry-type-btn return" data-type="return">↩️ Return</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerName">Customer Name</label>
+                        <input type="text" id="customerName" name="customerName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="goodsId">Goods ID</label>
+                        <input type="text" id="goodsId" name="goodsId" placeholder="e.g., ABC123, PROD001" pattern="[A-Za-z0-9]+" title="Alphanumeric characters only" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="goodsName">Goods Name</label>
+                        <input type="text" id="goodsName" name="goodsName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">Amount ($)</label>
+                        <input type="number" id="amount" name="amount" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="managerName">Manager Name</label>
+                        <select id="managerName" name="managerName" required>
+                            <option value="">Select Manager</option>
+                            <option value="John Smith">John Smith</option>
+                            <option value="Sarah Johnson">Sarah Johnson</option>
+                            <option value="Mike Davis">Mike Davis</option>
+                            <option value="Emily Brown">Emily Brown</option>
+                            <option value="David Wilson">David Wilson</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employeeName">Employee Name</label>
+                        <input type="text" id="employeeName" name="employeeName" placeholder="Enter employee name..." required>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Add Entry</button>
+                </form>
+            </div>
+
+            <div class="records-section">
+                <h2>📊 Customer Records</h2>
+                <div class="manager-tabs" id="managerTabs">
+                    <div class="tab-btn active" data-manager="all">All Records</div>
+                </div>
+                <div id="recordsContainer">
+                    <div class="no-records">No records found. Add your first entry!</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h2 style="text-align: center; margin-bottom: 25px; color: #333;">📈 Financial Statistics</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h3 id="totalEntries">0</h3>
+                    <p>Total Entries</p>
+                </div>
+                <div class="stat-card income">
+                    <h3 id="dailyIncome">$0</h3>
+                    <p>Daily Income</p>
+                </div>
+                <div class="stat-card returns">
+                    <h3 id="dailyReturns">$0</h3>
+                    <p>Daily Returns</p>
+                </div>
+                <div class="stat-card net">
+                    <h3 id="netIncome">$0</h3>
+                    <p>Net Income</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalManagers">0</h3>
+                    <p>Active Managers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Panel -->
+    <button class="debug-toggle" onclick="toggleDebug()">🐛 Debug</button>
+    <div class="debug-panel" id="debugPanel">
+        <div id="debugLog">Debug log will appear here...</div>
+    </div>
+
+    <!-- Load configuration -->
+    <script src="config.js"></script>
+    
+    <script>
+        class CustomerManagementSystem {
+            constructor() {
+                this.data = this.loadData();
+                this.currentManager = 'all';
+                this.currentStore = 'main';
+                this.currentEntryType = 'sale';
+                this.currentTimePeriod = 'today';
+                this.googleSheetsUrl = window.CONFIG?.GOOGLE_SHEETS_URL || 'https://script.google.com/macros/s/AKfycbw0bbqw2bXkXrKFsdMd21o4x3C6lARaoGvMuT1WPrKKQUGv8Ivnhf0VqikncbAUdIIK/exec';
+                this.debugMode = window.CONFIG?.DEBUG_MODE || true;
+                this.debugLog = [];
+                this.managers = this.loadManagers();
+                this.init();
+            }
+
+            init() {
+                this.log('🚀 Initializing Customer Management System...');
+                this.bindEvents();
+                this.updateManagerDropdown();
+                this.updateManagersList();
+                this.updateManagerTabs();
+                this.displayRecords();
+                this.updateStats();
+                this.checkGoogleSheetsConnection();
+                this.loadFromGoogleSheets();
+                this.log('✅ System initialized successfully');
+            }
+
+            log(message) {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = `[${timestamp}] ${message}`;
+                this.debugLog.push(logEntry);
+                
+                if (this.debugMode) {
+                    console.log(logEntry);
+                }
+                
+                // Update debug panel
+                const debugPanel = document.getElementById('debugLog');
+                if (debugPanel) {
+                    debugPanel.innerHTML = this.debugLog.slice(-10).join('<br>');
+                    debugPanel.scrollTop = debugPanel.scrollHeight;
+                }
+            }
+
+            async checkGoogleSheetsConnection() {
+                const statusElement = document.getElementById('connectionStatus');
+                const devStatus = document.getElementById('devStatus');
+                
+                if (this.googleSheetsUrl === 'YOUR_WEB_APP_URL_HERE') {
+                    statusElement.textContent = 'URL Not Configured';
+                    devStatus.className = 'dev-status error';
+                    this.log('❌ Google Sheets URL not configured');
+                    return;
+                }
+
+                try {
+                    this.log('🔍 Testing Google Sheets connection...');
+                    const response = await fetch(`${this.googleSheetsUrl}?test=true`, {
+                        method: 'GET',
+                        mode: 'cors'
+                    });
+                    
+                    if (response.ok) {
+                        statusElement.textContent = 'Connected ✅';
+                        devStatus.className = 'dev-status connected';
+                        this.log('✅ Google Sheets connection successful');
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                } catch (error) {
+                    statusElement.textContent = `Connection Failed: ${error.message}`;
+                    devStatus.className = 'dev-status error';
+                    this.log(`❌ Google Sheets connection failed: ${error.message}`);
+                }
+            }
+
+            bindEvents() {
+                document.getElementById('customerForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addEntry();
+                });
+
+                document.getElementById('managerTabs').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('tab-btn')) {
+                        this.switchManager(e.target.dataset.manager);
+                    }
+                });
+
+                document.querySelector('.store-buttons').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('store-btn')) {
+                        this.switchStore(e.target.dataset.store);
+                    }
+                });
+
+                document.querySelector('.time-buttons').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('time-btn')) {
+                        this.switchTimePeriod(e.target.dataset.period);
+                    }
+                });
+
+                document.querySelector('.entry-type-selector').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('entry-type-btn')) {
+                        this.switchEntryType(e.target.dataset.type);
+                    }
+                });
+
+                document.getElementById('retrySyncBtn').addEventListener('click', () => {
+                    this.retryFailedSync();
+                });
+
+                document.getElementById('addManagerBtn').addEventListener('click', () => {
+                    this.addManager();
+                });
+
+                document.getElementById('newManagerName').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.addManager();
+                    }
+                });
+            }
+
+            async addEntry() {
+                this.log('📝 Adding new entry...');
+                const form = document.getElementById('customerForm');
+                const formData = new FormData(form);
+                
+                const entry = {
+                    id: Date.now(),
+                    customerName: formData.get('customerName'),
+                    goodsId: formData.get('goodsId'),
+                    goodsName: formData.get('goodsName'),
+                    amount: parseFloat(formData.get('amount')),
+                    managerName: formData.get('managerName'),
+                    employeeName: formData.get('employeeName'),
+                    dateTime: new Date().toLocaleString(),
+                    timestamp: Date.now(),
+                    store: this.currentStore,
+                    entryType: this.currentEntryType
+                };
+
+                this.log(`📊 Entry details: ${entry.customerName} - $${entry.amount} (${entry.entryType})`);
+
+                // Store locally first
+                const storeKey = `${this.currentStore}_${entry.managerName}_${this.currentEntryType}`;
+                if (!this.data[storeKey]) {
+                    this.data[storeKey] = [];
+                }
+                
+                this.data[storeKey].push(entry);
+                this.saveData();
+                this.log('💾 Entry saved locally');
+
+                // Send to Google Sheets
+                try {
+                    await this.sendToGoogleSheets(entry);
+                    this.showMessage(`${this.currentEntryType === 'sale' ? 'Sale' : 'Return'} entry added successfully and synced to Google Sheets!`, 'success');
+                    this.log('☁️ Entry synced to Google Sheets successfully');
+                } catch (error) {
+                    this.log(`❌ Google Sheets sync failed: ${error.message}`);
+                    this.lastFailedEntry = entry;
+                    this.showMessage(error.message, 'warning', true);
+                }
+                
+                // Reset form
+                form.reset();
+                
+                // Update UI
+                this.updateManagerTabs();
+                this.displayRecords();
+                this.updateStats();
+            }
+
+            async sendToGoogleSheets(entry) {
+                // Check if URL is configured
+                if (this.googleSheetsUrl === 'YOUR_WEB_APP_URL_HERE') {
+                    throw new Error('Google Sheets URL not configured. Please update config.js file.');
+                }
+
+                const payload = {
+                    store: this.currentStore,
+                    entryType: entry.entryType,
+                    customerName: entry.customerName,
+                    goodsId: entry.goodsId,
+                    goodsName: entry.goodsName,
+                    amount: entry.amount,
+                    managerName: entry.managerName,
+                    employeeName: entry.employeeName,
+                    dateTime: entry.dateTime
+                };
+
+                this.log(`📤 Sending to Google Sheets: ${JSON.stringify(payload)}`);
+
+                const response = await fetch(this.googleSheetsUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    this.log(`❌ Google Sheets response error: ${response.status} - ${errorText}`);
+                    throw new Error(`Failed to send data to Google Sheets: ${response.status} - ${errorText}`);
+                }
+
+                const result = await response.json();
+                this.log(`📥 Google Sheets response: ${JSON.stringify(result)}`);
+                
+                if (!result.success) {
+                    throw new Error(result.error || 'Unknown error from Google Sheets');
+                }
+
+                return result;
+            }
+
+            async loadFromGoogleSheets() {
+                if (this.googleSheetsUrl === 'YOUR_WEB_APP_URL_HERE') {
+                    this.log('⚠️ Skipping Google Sheets load - URL not configured');
+                    return;
+                }
+
+                try {
+                    this.log('📥 Loading data from Google Sheets...');
+                    const response = await fetch(`${this.googleSheetsUrl}?action=getData&store=${this.currentStore}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success && data.data) {
+                            this.log(`📊 Loaded ${data.data.length} records from Google Sheets`);
+                            this.mergeGoogleSheetsData(data.data);
+                        }
+                    }
+                } catch (error) {
+                    this.log(`❌ Error loading from Google Sheets: ${error.message}`);
+                }
+            }
+
+            mergeGoogleSheetsData(sheetsData) {
+                let mergedCount = 0;
+                sheetsData.forEach(row => {
+                    const entry = {
+                        id: Date.now() + Math.random(),
+                        customerName: row.customerName,
+                        goodsId: row.goodsId || 'N/A',
+                        goodsName: row.goodsName,
+                        amount: parseFloat(row.amount),
+                        managerName: row.managerName,
+                        employeeName: row.employeeName || 'N/A',
+                        dateTime: row.dateTime,
+                        timestamp: new Date(row.dateTime).getTime(),
+                        store: row.store || this.currentStore,
+                        entryType: row.entryType || 'sale'
+                    };
+
+                    const storeKey = `${entry.store}_${entry.managerName}_${entry.entryType}`;
+                    if (!this.data[storeKey]) {
+                        this.data[storeKey] = [];
+                    }
+
+                    const exists = this.data[storeKey].some(existing => 
+                        existing.customerName === entry.customerName &&
+                        existing.goodsName === entry.goodsName &&
+                        existing.amount === entry.amount &&
+                        existing.dateTime === entry.dateTime
+                    );
+
+                    if (!exists) {
+                        this.data[storeKey].push(entry);
+                        mergedCount++;
+                    }
+                });
+
+                if (mergedCount > 0) {
+                    this.log(`🔄 Merged ${mergedCount} new records from Google Sheets`);
+                    this.saveData();
+                    this.updateManagerTabs();
+                    this.displayRecords();
+                    this.updateStats();
+                }
+            }
+
+            switchStore(store) {
+                this.log(`🏪 Switching to ${store === 'main' ? 'Main' : 'Branch'} Store`);
+                this.currentStore = store;
+                
+                document.querySelectorAll('.store-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.store === store) {
+                        btn.classList.add('active');
+                    }
+                });
+
+                const storeName = store === 'main' ? 'Main Store' : 'Branch Store';
+                document.getElementById('currentStoreName').textContent = storeName;
+
+                this.currentManager = 'all';
+                this.updateManagerTabs();
+                this.displayRecords();
+                this.updateStats();
+                this.loadFromGoogleSheets();
+            }
+
+            switchTimePeriod(period) {
+                this.log(`📅 Switching to ${period} time period`);
+                this.currentTimePeriod = period;
+                
+                document.querySelectorAll('.time-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.period === period) {
+                        btn.classList.add('active');
+                    }
+                });
+
+                this.displayRecords();
+                this.updateStats();
+            }
+
+            switchEntryType(type) {
+                this.log(`💰 Switching to ${type} entry type`);
+                this.currentEntryType = type;
+                
+                document.querySelectorAll('.entry-type-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.type === type) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            isInTimePeriod(timestamp) {
+                const now = new Date();
+                const recordDate = new Date(timestamp);
+                
+                switch (this.currentTimePeriod) {
+                    case 'today':
+                        return recordDate.toDateString() === now.toDateString();
+                    case 'week':
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        return recordDate >= weekAgo;
+                    case 'month':
+                        const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                        return recordDate >= monthAgo;
+                    case 'all':
+                    default:
+                        return true;
+                }
+            }
+
+            async retryFailedSync() {
+                if (!this.lastFailedEntry) {
+                    this.showMessage('No failed entry to retry.', 'warning');
+                    return;
+                }
+
+                this.log('🔄 Retrying failed sync...');
+                const retryBtn = document.getElementById('retrySyncBtn');
+                retryBtn.textContent = '🔄 Syncing...';
+                retryBtn.disabled = true;
+
+                try {
+                    await this.sendToGoogleSheets(this.lastFailedEntry);
+                    this.showMessage('Entry successfully synced to Google Sheets!', 'success');
+                    this.lastFailedEntry = null;
+                    this.log('✅ Retry sync successful');
+                } catch (error) {
+                    this.log(`❌ Retry sync failed: ${error.message}`);
+                    this.showMessage(`Sync failed again: ${error.message}`, 'warning', true);
+                } finally {
+                    retryBtn.textContent = '🔄 Retry Sync';
+                    retryBtn.disabled = false;
+                }
+            }
+
+            showMessage(message, type = 'success', showRetry = false) {
+                if (type === 'success') {
+                    const successMsg = document.getElementById('successMessage');
+                    const warningMsg = document.getElementById('warningMessage');
+                    successMsg.textContent = message;
+                    successMsg.style.display = 'block';
+                    warningMsg.style.display = 'none';
+                    setTimeout(() => {
+                        successMsg.style.display = 'none';
+                    }, 4000);
+                } else {
+                    const successMsg = document.getElementById('successMessage');
+                    const warningMsg = document.getElementById('warningMessage');
+                    const warningText = document.getElementById('warningText');
+                    const retryBtn = document.getElementById('retrySyncBtn');
+                    
+                    warningText.textContent = message;
+                    successMsg.style.display = 'none';
+                    warningMsg.style.display = 'block';
+                    retryBtn.style.display = showRetry ? 'inline-block' : 'none';
+                    
+                    if (!showRetry) {
+                        setTimeout(() => {
+                            warningMsg.style.display = 'none';
+                        }, 4000);
+                    }
+                }
+            }
+
+            updateManagerTabs() {
+                const tabsContainer = document.getElementById('managerTabs');
+                const storeManagers = new Set();
+                
+                Object.keys(this.data)
+                    .filter(key => key.startsWith(`${this.currentStore}_`))
+                    .forEach(key => {
+                        const parts = key.split('_');
+                        if (parts.length >= 2) {
+                            storeManagers.add(parts[1]);
+                        }
+                    });
+                
+                let tabsHTML = '<div class="tab-btn active" data-manager="all">All Records</div>';
+                
+                Array.from(storeManagers).forEach(manager => {
+                    const isActive = this.currentManager === manager ? 'active' : '';
+                    tabsHTML += `<div class="tab-btn ${isActive}" data-manager="${manager}">${manager}</div>`;
+                });
+                
+                tabsContainer.innerHTML = tabsHTML;
+            }
+
+            switchManager(manager) {
+                this.log(`👤 Switching to manager: ${manager}`);
+                this.currentManager = manager;
+                
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.manager === manager) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                this.displayRecords();
+            }
+
+            displayRecords() {
+                const container = document.getElementById('recordsContainer');
+                let records = [];
+                
+                if (this.currentManager === 'all') {
+                    Object.keys(this.data)
+                        .filter(key => key.startsWith(`${this.currentStore}_`))
+                        .forEach(key => {
+                            records = records.concat(this.data[key]);
+                        });
+                } else {
+                    ['sale', 'return'].forEach(type => {
+                        const storeKey = `${this.currentStore}_${this.currentManager}_${type}`;
+                        if (this.data[storeKey]) {
+                            records = records.concat(this.data[storeKey]);
+                        }
+                    });
+                }
+                
+                // Filter by time period
+                records = records.filter(record => this.isInTimePeriod(record.timestamp));
+                
+                // Sort by timestamp (newest first)
+                records.sort((a, b) => b.timestamp - a.timestamp);
+                
+                if (records.length === 0) {
+                    container.innerHTML = '<div class="no-records">No records found for the selected filters.</div>';
+                    return;
+                }
+                
+                let tableHTML = `
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Type</th>
+                                <th>Customer</th>
+                                <th>Goods ID</th>
+                                <th>Goods</th>
+                                <th>Amount</th>
+                                <th>Manager</th>
+                                <th>Employee</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                records.forEach(record => {
+                    const entryTypeClass = record.entryType || 'sale';
+                    const entryTypeLabel = record.entryType === 'return' ? 'Return' : 'Sale';
+                    tableHTML += `
+                        <tr class="${entryTypeClass}">
+                            <td>${record.dateTime}</td>
+                            <td><span class="entry-type-badge ${entryTypeClass}">${entryTypeLabel}</span></td>
+                            <td>${record.customerName}</td>
+                            <td><strong>${record.goodsId || 'N/A'}</strong></td>
+                            <td>${record.goodsName}</td>
+                            <td>$${record.amount.toFixed(2)}</td>
+                            <td>${record.managerName}</td>
+                            <td>${record.employeeName || 'N/A'}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += '</tbody></table>';
+                container.innerHTML = tableHTML;
+            }
+
+            updateStats() {
+                let totalEntries = 0;
+                let totalIncome = 0;
+                let totalReturns = 0;
+                
+                Object.keys(this.data)
+                    .filter(key => key.startsWith(`${this.currentStore}_`))
+                    .forEach(key => {
+                        this.data[key].forEach(record => {
+                            if (this.isInTimePeriod(record.timestamp)) {
+                                totalEntries++;
+                                if (record.entryType === 'return') {
+                                    totalReturns += record.amount;
+                                } else {
+                                    totalIncome += record.amount;
+                                }
+                            }
+                        });
+                    });
+                
+                const netIncome = totalIncome - totalReturns;
+                
+                const storeManagers = new Set();
+                Object.keys(this.data)
+                    .filter(key => key.startsWith(`${this.currentStore}_`))
+                    .forEach(key => {
+                        const parts = key.split('_');
+                        if (parts.length >= 2) {
+                            storeManagers.add(parts[1]);
+                        }
+                    });
+                
+                document.getElementById('totalEntries').textContent = totalEntries;
+                document.getElementById('dailyIncome').textContent = `$${totalIncome.toFixed(2)}`;
+                document.getElementById('dailyReturns').textContent = `$${totalReturns.toFixed(2)}`;
+                document.getElementById('netIncome').textContent = `$${netIncome.toFixed(2)}`;
+                document.getElementById('totalManagers').textContent = storeManagers.size;
+            }
+
+            saveData() {
+                localStorage.setItem('customerManagementData', JSON.stringify(this.data));
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('customerManagementData');
+                return saved ? JSON.parse(saved) : {};
+            }
+
+            loadManagers() {
+                const saved = localStorage.getItem('customerManagers');
+                const defaultManagers = window.CONFIG?.MANAGERS || [
+                    'John Smith', 'Sarah Johnson', 'Mike Davis', 'Emily Brown', 'David Wilson'
+                ];
+                return saved ? JSON.parse(saved) : defaultManagers;
+            }
+
+            saveManagers() {
+                localStorage.setItem('customerManagers', JSON.stringify(this.managers));
+            }
+
+            addManager() {
+                const input = document.getElementById('newManagerName');
+                const managerName = input.value.trim();
+                
+                if (!managerName) {
+                    this.showMessage('Please enter a manager name.', 'warning');
+                    return;
+                }
+
+                if (this.managers.includes(managerName)) {
+                    this.showMessage('Manager already exists.', 'warning');
+                    return;
+                }
+
+                this.managers.push(managerName);
+                this.saveManagers();
+                this.updateManagerDropdown();
+                this.updateManagersList();
+                input.value = '';
+                
+                this.log(`👤 Added new manager: ${managerName}`);
+                this.showMessage(`Manager "${managerName}" added successfully!`, 'success');
+            }
+
+
+
+            updateManagerDropdown() {
+                const select = document.getElementById('managerName');
+                const currentValue = select.value;
+                
+                select.innerHTML = '<option value="">Select Manager</option>';
+                
+                this.managers.forEach(manager => {
+                    const option = document.createElement('option');
+                    option.value = manager;
+                    option.textContent = manager;
+                    if (manager === currentValue) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            }
+
+            updateManagersList() {
+                const container = document.getElementById('managersList');
+                
+                if (this.managers.length === 0) {
+                    container.innerHTML = '<em>No managers added yet</em>';
+                    return;
+                }
+
+                container.innerHTML = this.managers.map(manager => `
+                    <div class="manager-tag">
+                        ${manager}
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Debug panel toggle
+        function toggleDebug() {
+            const panel = document.getElementById('debugPanel');
+            const toggle = document.querySelector('.debug-toggle');
+            
+            if (panel.style.display === 'none' || !panel.style.display) {
+                panel.style.display = 'block';
+                toggle.textContent = '❌ Close';
+            } else {
+                panel.style.display = 'none';
+                toggle.textContent = '🐛 Debug';
+            }
+        }
+
+        // Global variable for manager removal
+        let cms;
+
+        // Initialize the system when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            cms = new CustomerManagementSystem();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96bef5b755828e57',t:'MTc1NDY1NTU0My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
